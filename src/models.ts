@@ -28,19 +28,10 @@ const GATED_MODELS: Record<string, { from: string; name: string }> = {
 	"claude-mythos-5-1": { from: "claude-fable-5-1", name: "Claude Mythos 5.1" },
 };
 
-// Released models the installed pi-ai doesn't list yet. Opus 5.6 and Sonnet 5.6
-// shipped on 2026-12-21; pi-ai added them upstream the same day (earendil-works/pi
-// d115dd4) with the same context window, max output, thinking levels and price as
-// 5.5. Remove these once the installed pi-ai lists them; until then its own entry wins.
-const PENDING_CATALOG_MODELS: Record<string, { from: string; name: string }> = {
-	"claude-opus-5-6": { from: "claude-opus-5-5", name: "Claude Opus 5.6" },
-	"claude-sonnet-5-6": { from: "claude-sonnet-5-5", name: "Claude Sonnet 5.6" },
-};
-
 function withGatedModels<T extends { id: string; [key: string]: any }>(piAiModels: T[]): T[] {
 	const listed = new Set(piAiModels.map((m) => m.id));
 	const added: T[] = [];
-	for (const [id, { from, name }] of Object.entries({ ...GATED_MODELS, ...PENDING_CATALOG_MODELS })) {
+	for (const [id, { from, name }] of Object.entries(GATED_MODELS)) {
 		const sibling = piAiModels.find((m) => m.id === from);
 		if (listed.has(id) || !sibling) continue;
 		added.push({ ...sibling, id, name });
@@ -106,8 +97,8 @@ type ClaudeCodeRuntimeModel = {
 // - The registered contextWindow must match the window the bridge actually
 //   requests, or pi's status bar and compaction threshold misreport.
 // [1m] ids that serve 1M on every plan (sonnet-5-5 measured on Pro with and
-// without Extra Usage; opus-5-5, fable-5-2, mythos-5-1 and mythos-5-2 on Max;
-// opus-5-6 and sonnet-5-6 on Team, 2026-12-21).
+// without Extra Usage; opus-5-5, fable-5-2, mythos-5-1 and mythos-5-2 on Max).
+// Opus and Sonnet 5.6 measured on Max and on Pro (Extra Usage off) with the bridge child environment (#334).
 // A new model serves 200K until someone measures it (diag/context-size.mjs) and
 // adds it here. Known exception unrelated to long context: fable-5 is not included
 // with Pro account without Extra Usage.

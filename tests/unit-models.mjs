@@ -68,7 +68,7 @@ describe("MODELS projection", () => {
 	it("adds access-gated Mythos models cloned from their Fable siblings", () => {
 		const fable = (id) => mockPiAiModel(id, { contextWindow: 1000000, maxTokens: 128000, thinkingLevelMap: { xhigh: "xhigh", max: "max" } });
 		const models = buildModels([fable("claude-fable-5-1"), fable("claude-fable-5-2"), oneM("claude-opus-5-5")]);
-		assert.deepEqual(models.map((m) => m.id), ["claude-fable-5-2", "claude-fable-5-1", "claude-opus-5-6", "claude-opus-5-5", "claude-mythos-5-2", "claude-mythos-5-1"]);
+		assert.deepEqual(models.map((m) => m.id), ["claude-fable-5-2", "claude-fable-5-1", "claude-opus-5-5", "claude-mythos-5-2", "claude-mythos-5-1"]);
 		const m52 = find(models, "claude-mythos-5-2");
 		assert.equal(m52.name, "Claude Mythos 5.2");
 		assert.equal(m52.contextWindow, 1000000);
@@ -95,30 +95,6 @@ describe("MODELS projection", () => {
 		}
 	});
 
-	it("adds Opus 5.6 and Sonnet 5.6 cloned from their 5.5 siblings until pi-ai lists them", () => {
-		const five5 = (id) => mockPiAiModel(id, { contextWindow: 1000000, maxTokens: 128000, thinkingLevelMap: { off: null, minimal: null, xhigh: "xhigh", max: "max" } });
-		const models = buildModels([five5("claude-opus-5-5"), five5("claude-sonnet-5-5")]);
-		assert.deepEqual(models.map((m) => m.id), ["claude-opus-5-6", "claude-opus-5-5", "claude-sonnet-5-6", "claude-sonnet-5-5"]);
-		const opus = find(models, "claude-opus-5-6");
-		assert.equal(opus.name, "Claude Opus 5.6");
-		assert.equal(opus.contextWindow, 1000000);
-		assert.equal(opus.maxTokens, 128000);
-		assert.deepEqual(opus.thinkingLevelMap, { off: null, minimal: null, xhigh: "xhigh", max: "max" });
-		assert.equal(find(models, "claude-sonnet-5-6").name, "Claude Sonnet 5.6");
-		const own = mockPiAiModel("claude-opus-5-6", { name: "pi-ai Opus 5.6", contextWindow: 1000000 });
-		const withOwn = buildModels([five5("claude-opus-5-5"), own]);
-		assert.equal(withOwn.filter((m) => m.id === "claude-opus-5-6").length, 1);
-		assert.equal(find(withOwn, "claude-opus-5-6").name, "pi-ai Opus 5.6");
-	});
-
-	it("real pi-ai catalog gains Opus 5.6 and Sonnet 5.6 at 1M", () => {
-		const models = buildModels(getModels("anthropic"));
-		for (const id of ["claude-opus-5-6", "claude-sonnet-5-6"]) {
-			assert.ok(find(models, id), `${id} present`);
-			assert.deepEqual(resolveClaudeCodeRuntimeModel({ id }, PRO), { cliModelId: `${id}[1m]`, contextWindow: 1000000 });
-		}
-	});
-
 	it("forwards pi-ai's thinkingLevelMap verbatim", () => {
 		const withMap = () => mockPiAiModel("claude-sonnet-5", { thinkingLevelMap: { xhigh: "xhigh", max: "max" } });
 		const models = buildModels([withMap(), mockPiAiModel("claude-haiku-4-5")]);
@@ -129,7 +105,7 @@ describe("MODELS projection", () => {
 
 describe("Claude Code runtime policy", () => {
 	it("measured-1M ids send [1m] on every plan", () => {
-		for (const id of ["claude-opus-5-6", "claude-sonnet-5-6", "claude-opus-5-5", "claude-opus-5", "claude-opus-4-8", "claude-opus-4-7", "claude-fable-5", "claude-fable-5-1", "claude-fable-5-2", "claude-mythos-5-2", "claude-mythos-5-1", "claude-sonnet-5-5", "claude-sonnet-5", "claude-haiku-5-5"]) {
+		for (const id of ["claude-opus-5-6", "claude-opus-5-5", "claude-opus-5", "claude-opus-4-8", "claude-opus-4-7", "claude-fable-5", "claude-fable-5-1", "claude-fable-5-2", "claude-mythos-5-2", "claude-mythos-5-1", "claude-sonnet-5-6", "claude-sonnet-5-5", "claude-sonnet-5", "claude-haiku-5-5"]) {
 			assert.deepEqual(resolveClaudeCodeRuntimeModel(oneM(id), PRO), { cliModelId: `${id}[1m]`, contextWindow: 1000000 });
 		}
 	});
